@@ -28,6 +28,26 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual((Path(result['backup']) / 'config.toml').read_text(), original)
             self.assertEqual(installer.install(target)['changed'], [])
 
+    def test_policy_only_preserves_settings_roles_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td)
+            original_config = 'model="chosen-by-owner"\n[agents]\nenabled=false\n'
+            (target / 'config.toml').write_text(original_config)
+            (target / 'agents').mkdir()
+            role = target / 'agents/reliability_worker.toml'
+            role.write_text('name="custom-role"\n')
+            (target / 'AGENTS.md').write_text('Keep unrelated instructions.\n')
+            (target / 'AGENTS.override.md').write_text('Keep override.\n')
+            result = installer.install(target, policy_only=True)
+            self.assertEqual((target / 'config.toml').read_text(), original_config)
+            self.assertEqual(role.read_text(), 'name="custom-role"\n')
+            self.assertTrue((target / 'AGENTS.md').read_text().startswith('Keep unrelated instructions.'))
+            self.assertTrue((target / 'AGENTS.override.md').read_text().startswith('Keep override.'))
+            self.assertIn('Reliability workflow v2', (target / 'AGENTS.md').read_text())
+            self.assertIn('L0/L1/L2', (target / 'reliability/WORKFLOW.md').read_text())
+            self.assertNotIn('config.toml', result['files'])
+            self.assertEqual(installer.install(target, policy_only=True)['changed'], [])
+
     def test_multiline_ambiguity_fails_before_writes(self):
         original = 'developer_instructions = """\nmodel_reasoning_effort = "literal content"\n"""\n'
         with tempfile.TemporaryDirectory() as td:

@@ -2,16 +2,15 @@
 
 [中文说明](README.zh-CN.md)
 
-A portable, risk-adaptive personal workflow for complex, multi-step Codex tasks. It combines reviewed plans, human approval, checkpoint verification and independent acceptance reviews. The goal is fewer consequential errors at reasonable total cost; no achieved numeric error rate is claimed.
+A portable, risk-adaptive personal workflow for complex, multi-step Codex tasks. It combines a versioned goal baseline, factual verification, risk-based triggers, and independent design/acceptance reviews. The goal is fewer consequential errors at reasonable total cost; no achieved numeric error rate is claimed.
 
 ## Workflow
 
-1. The main agent evaluates complexity, impact, uncertainty and verifiability. Simple, reversible tasks proceed directly. For complex tasks it recommends standard or enhanced workflow; the user chooses.
-2. A plan defines scope, dependencies, model assignments, resource expectations and acceptance criteria. A frontier reviewer checks the plan and its verification methods before human approval of a specific version.
-3. Workers execute approved subtasks with evidence. High-impact intermediate outputs are checked before dependent work. Independent tasks can run in parallel; dependent or conflicting writes stay sequential.
-4. Acceptance uses approved methods and thresholds, with evidence for every critical requirement. Reviewers independently check whether those methods adequately cover the original request.
-5. Standard mode uses one fresh frontier acceptance reviewer. Enhanced mode uses three initially isolated reviewers: requirements coverage, independent reproduction, and counterexamples. Findings are resolved by evidence, not majority vote.
-6. Repairs trigger rechecks; material changes trigger renewed review or plan approval. Missing critical evidence remains UNVERIFIED, never PASS.
+- **L0**: simple questions, status and reversible, directly checkable changes; direct work and factual checks as needed.
+- **L1**: bounded multi-step work; brief baseline, design, execution and verification; targeted independence when a consequential disagreement warrants it.
+- **L2**: delegated projects, dependent stages, hard-to-verify or high-impact decisions; risk assessment → versioned first-principles checklist → design → parallel design review → execution → parallel execution audit → delivery. Two independent viewpoints at each gate; a third counterexample review when justified. Check original intent at initiation/resumption, design release and final acceptance. Factual anomalies trigger local source checks; changed goals, contradicted assumptions or proxy-as-acceptance trigger a focused first-principles review, then redesign only when needed.
+
+See [POLICY.md](POLICY.md) and [WORKFLOW.md](WORKFLOW.md). Existing projects add or refresh their checklist on the next substantive session, not in a bulk migration. Missing critical evidence is UNVERIFIED. Verified errors are FAIL; review agreement is not evidence. Continue within authorized scope; ask for material user decisions and required approvals.
 
 ## Install
 
@@ -20,13 +19,13 @@ Requires Python 3.11+ and a local Codex client supporting the documented custom-
 ```sh
 git clone https://github.com/aPuzzledCodingBear/codex-reliability-workflow.git
 cd codex-reliability-workflow
-python3 install.py --dry-run
-python3 install.py
+python3 install.py --policy-only --dry-run
+python3 install.py --policy-only
 ```
 
 `--target PATH` selects a Codex home. Otherwise the installer uses `CODEX_HOME`, falling back to `~/.codex`. Start a new session or restart the client afterward; existing sessions can retain old instructions.
 
-The installer merges a marked block into global `AGENTS.md` and an existing `AGENTS.override.md`, installs nine custom roles and `reliability/WORKFLOW.md`, enables up to three child threads, and sets main/default child model to `gpt-6.2-sol` with medium reasoning. It preserves unrelated instructions and settings, including permissions, authentication, provider, MCP and plugins. Replaced files are backed up. Repeated installation is idempotent.
+`--policy-only` updates only the versioned policy and evidence workflow; it preserves all model, role, and other client settings. Without this option, the legacy full installer merges a marked block into global `AGENTS.md` and an existing `AGENTS.override.md`, installs nine custom roles and `reliability/WORKFLOW.md`, enables up to three child threads, and sets main/default child model to `gpt-6.2-sol` with medium reasoning. It preserves unrelated instructions and settings, including permissions, authentication, provider, MCP and plugins. Replaced files are backed up. Repeated installation is idempotent.
 
 The complete parsed TOML is checked against exactly the intended changes. Unsupported layouts fail before writes rather than silently changing unrelated content.
 
@@ -44,7 +43,7 @@ These are requested settings, not proof of model access. If a model is unavailab
 
 ## Multiple devices
 
-Install on **each execution host**. Remote clients controlling a configured host use that host's configuration. This package does not automatically synchronize devices or configure remote access. Pull updates and rerun the installer on each host.
+Install on **each execution host**. Remote clients controlling a configured host use that host's configuration. This package does not automatically synchronize devices or configure remote access. Pull updates and rerun the policy-only installer on each host. Use the full installer only if the bundled model and role configuration is explicitly desired.
 
 Hosted ChatGPT Work/web does not read local Codex files. Managed rules, project instructions and explicit overrides may affect behavior.
 

@@ -53,13 +53,16 @@ def set_table(text, table, settings):
     return ''.join(lines[:start] + body + lines[end:])
 
 
-def desired(target):
+def desired(target, policy_only=False):
     changes = {}
     policy = (ROOT / 'POLICY.md').read_text()
     for name in ['AGENTS.md', 'AGENTS.override.md']:
         path = target / name
         if name == 'AGENTS.md' or path.exists():
             changes[path] = policy_merge(path.read_text() if path.exists() else '', policy)
+    changes[target / 'reliability/WORKFLOW.md'] = (ROOT / 'WORKFLOW.md').read_text()
+    if policy_only:
+        return {p: s for p, s in changes.items() if not p.exists() or p.read_text() != s}
     config = target / 'config.toml'
     old = config.read_text() if config.exists() else ''
     before = tomllib.loads(old)
@@ -80,7 +83,6 @@ def desired(target):
     if tomllib.loads(new) != expected:
         raise ValueError('Unsupported TOML layout: semantic preservation check failed; no files changed. Use a TOML-aware editor for this host.')
     changes[config] = new
-    changes[target / 'reliability/WORKFLOW.md'] = (ROOT / 'WORKFLOW.md').read_text()
     for agent in sorted((ROOT / 'agents').glob('*.toml')):
         content = agent.read_text()
         parsed = tomllib.loads(content)
@@ -102,9 +104,9 @@ def atomic_write(path, content, mode=0o600):
             os.unlink(name)
 
 
-def install(target, dry_run=False):
+def install(target, dry_run=False, policy_only=False):
     target = target.expanduser().resolve()
-    changes = desired(target)
+    changes = desired(target, policy_only=policy_only)
     for path in changes:
         if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent != target.parent):
             raise ValueError('Refusing symlinked destination: ' + str(path))
@@ -145,5 +147,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', type=Path, default=Path(os.environ.get('CODEX_HOME', str(Path.home() / '.codex'))))
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--policy-only', action='store_true', help='Update policy and evidence workflow only; preserve all client settings and role files.')
     args = parser.parse_args()
-    print(json.dumps(install(args.target, args.dry_run), indent=2))
+    print(json.dumps(install(args.target, args.dry_run, policy_only=args.policy_only), indent=2))
