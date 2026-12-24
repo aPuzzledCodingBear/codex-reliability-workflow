@@ -12,6 +12,8 @@ A portable, risk-adaptive personal workflow for complex, multi-step Codex tasks.
 
 See [POLICY.md](POLICY.md) and [WORKFLOW.md](WORKFLOW.md). Existing projects add or refresh their checklist on the next substantive session, not in a bulk migration. Missing critical evidence is UNVERIFIED. Verified errors are FAIL; review agreement is not evidence. Continue within authorized scope; ask for material user decisions and required approvals.
 
+For selected L2 work, [the guarded CLI](GATE.md) mechanically rejects stale intent, reviewer disagreement, missing or failed evidence, and candidate changes at integrated entrypoints. L0 and ordinary L1 stay lightweight. Run `python3 -B -m unittest discover -s tests` to exercise the installed checker path and sanitized positive/negative controls.
+
 ## Continuous project supervision
 
 For an open entrusted project, continue from actual task results rather than waiting for a status request. Prefer completion callbacks, add bounded scheduled checks only as needed and supported, and retain a private next-action receipt or verifiable resumption condition. The continuation states (ACTIVE / CHECK / REPAIR / WAIT / DECISION / DONE / NO-GO) complement the existing gates; they do not introduce a new approval workflow. See [the continuation record and premature-stop audit](WORKFLOW.md#continuous-supervision-and-recovery). A local defect is not a reason to close the entire project. This policy describes behavior; installing it does not create a scheduler or guarantee that every client or hosted platform enforces resumption.
@@ -68,7 +70,7 @@ For rollback, consult the backup's `manifest.json`, restore backed-up existing f
 
 ## Reliability limits
 
-These are behavioral instructions, not hard CI enforcement, a separate read-only sandbox or a statistical certificate. Three agreeing reviewers do not establish a small error probability. Numeric reliability requires trusted outcome labels, held-out full-workflow evaluation for a defined task class, uncertainty bounds and distribution-drift checks. Track completion and abstention alongside escaped errors.
+The CLI enforces only the execution and local artifact promotion paths integrated with it. Behavioral instructions alone do not intercept tool calls, and the synthetic CI is not required merge protection. This is not a separate sandbox or a statistical certificate. Three agreeing reviewers do not establish a small error probability. Numeric reliability requires trusted outcome labels, held-out full-workflow evaluation for a defined task class, uncertainty bounds and distribution-drift checks. Track completion and abstention alongside escaped errors.
 
 ## References
 

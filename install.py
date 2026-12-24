@@ -61,6 +61,8 @@ def desired(target, policy_only=False):
         if name == 'AGENTS.md' or path.exists():
             changes[path] = policy_merge(path.read_text() if path.exists() else '', policy)
     changes[target / 'reliability/WORKFLOW.md'] = (ROOT / 'WORKFLOW.md').read_text()
+    changes[target / 'reliability/GATE.md'] = (ROOT / 'GATE.md').read_text()
+    changes[target / 'reliability/gate.py'] = (ROOT / 'reliability/gate.py').read_text()
     if policy_only:
         return {p: s for p, s in changes.items() if not p.exists() or p.read_text() != s}
     config = target / 'config.toml'
