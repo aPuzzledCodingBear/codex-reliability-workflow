@@ -1,6 +1,6 @@
 # Reliability workflow v2
 
-The global POLICY.md defines L0/L1/L2 routing, goal alignment and factual accuracy. This companion defines evidence records, not additional approval gates. L0 needs no evidence directory; L1 may use a brief baseline and verification note. L2 uses the following records as relevant.
+The global POLICY.md defines L0/L1/L2 routing, goal alignment and factual accuracy. This companion defines evidence records; the two existing L2 gates have guarded CLI entrypoints, documented in [GATE.md](GATE.md), not extra approvals. L0 needs no evidence directory; L1 may use a brief baseline and verification note. L2 uses the following records as relevant.
 
 For a selected complex task, use `.reliability/<task-id>/` under the current writable workspace (or an equivalent private artifact store). Do not add it to source control or upload it without task-specific need. Do not store credentials. Use native CRDT/artifact links for hosted documents where appropriate.
 
