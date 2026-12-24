@@ -1,0 +1,60 @@
+{
+  "units": {
+    "id": "rides",
+    "value": 200
+  },
+  "exposure": {
+    "id": "capacity",
+    "value": 400
+  },
+  "weak": [
+    [
+      160,
+      0,
+      480
+    ],
+    [
+      170,
+      0.05,
+      510
+    ],
+    [
+      180,
+      0.1,
+      540
+    ]
+  ],
+  "recovery": [
+    [
+      231,
+      0,
+      462
+    ],
+    [
+      240,
+      0.05,
+      480
+    ],
+    [
+      250,
+      0.1,
+      500
+    ]
+  ],
+  "falsifier": "Trip growth per bike day is below five percent",
+  "settlement": "May release of April station totals",
+  "calls": {
+    "trip rate": {
+      "claim": "Completed trips per bike day grow at least five percent",
+      "falsifier": "Growth falls below five percent",
+      "settlement": "April completed trips divided by April bike days against prior April",
+      "reference": "survey"
+    },
+    "unit contribution": {
+      "claim": "Contribution per completed trip falls to two tokens",
+      "falsifier": "Realized unit contribution differs from two tokens",
+      "settlement": "April paid fare less variable cost per trip",
+      "reference": "survey"
+    }
+  }
+}

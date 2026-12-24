@@ -1,0 +1,115 @@
+{
+  "scope": "Fictional bike stations",
+  "prior": [
+    "2031-04-01T00:00Z",
+    "2031-05-01T00:00Z"
+  ],
+  "target": [
+    "2032-04-01T00:00Z",
+    "2032-05-01T00:00Z"
+  ],
+  "cutoff": "2032-04-20T00:00Z",
+  "units_unit": "completed trips",
+  "exposure_unit": "bike days",
+  "required": [
+    "trip rate",
+    "unit contribution"
+  ],
+  "thresholds": [
+    -0.1,
+    0.05
+  ],
+  "sources": [
+    {
+      "scope": "Fictional bike stations",
+      "period": [
+        "2031-04-01T00:00Z",
+        "2031-05-01T00:00Z"
+      ],
+      "released": "2031-05-03T12:00Z",
+      "origin": "Example rental desk",
+      "id": "rides",
+      "kind": "units",
+      "unit": "completed trips",
+      "value": 200,
+      "locator": "Invented ledger row A"
+    },
+    {
+      "scope": "Fictional bike stations",
+      "period": [
+        "2031-04-01T00:00Z",
+        "2031-05-01T00:00Z"
+      ],
+      "released": "2031-05-03T12:00Z",
+      "origin": "Example rental desk",
+      "id": "capacity",
+      "kind": "exposure",
+      "unit": "bike days",
+      "value": 400,
+      "locator": "Invented ledger row B"
+    },
+    {
+      "scope": "Fictional bike stations",
+      "id": "survey",
+      "kind": "interim",
+      "period": [
+        "2032-04-01T00:00Z",
+        "2032-04-15T00:00Z"
+      ],
+      "released": "2032-04-16T00:00Z",
+      "origin": "Example independent survey",
+      "locator": "Invented trip and cost sample",
+      "supports": [
+        "trip rate",
+        "unit contribution"
+      ],
+      "independent": true
+    }
+  ],
+  "weak": [
+    [
+      170,
+      10,
+      400,
+      7,
+      4
+    ],
+    [
+      180,
+      10,
+      420,
+      7,
+      4
+    ],
+    [
+      190,
+      10,
+      440,
+      7,
+      4
+    ]
+  ],
+  "recovery": [
+    [
+      241,
+      10,
+      400,
+      6,
+      4
+    ],
+    [
+      250,
+      10,
+      420,
+      6,
+      4
+    ],
+    [
+      260,
+      10,
+      440,
+      6,
+      4
+    ]
+  ]
+}
