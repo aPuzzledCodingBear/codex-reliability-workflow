@@ -12,6 +12,10 @@
 
 详细见 [POLICY.md](POLICY.md) 和 [WORKFLOW.md](WORKFLOW.md)。已有项目下次实质性工作时才补缺，不批量迁移。无关键证据标 UNVERIFIED，有反证标 FAIL，不按多数投票。已授权范围自主执行，重大用户决定或需要批准的动作仍按规则确认。
 
+## 持续项目监督
+
+对于未结束的托管项目，根据真实任务结果主动接续，不等待用户追问进度。优先完成回调；必要且平台支持时才用有界定时检查兜底，私有记录真实下一动作回执或可核实的恢复条件。接续状态（ACTIVE／CHECK／REPAIR／WAIT／DECISION／DONE／NO-GO）与原有验收门配合，不新增审批流程。见[私有接续记录与过早停工审计](WORKFLOW.md#continuous-supervision-and-recovery)。局部缺陷不等于整项目终止。这里只配置行为与调度协议，不安装调度器，也不保证所有客户端或托管平台都能强制执行接续。
+
 ## 安装
 
 需要 Python 3.11+，以及支持当前自定义代理配置格式的本地 Codex 客户端。安装前请检查源码。
@@ -73,6 +77,8 @@ python3 install.py --dry-run
 - [设置与环境边界](https://learn.chatgpt.com/docs/developer-settings)
 - [Conformal Risk Control](https://arxiv.org/abs/2208.02814)
 - [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
+- [长时任务智能体执行框架（Anthropic，2025年11月）](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
+- [Third Moment Research 长时智能体运行案例（OpenAI，2026年10月）](https://openai.com/index/third-moment-research/)
 
 初次发布尚未选择许可证；公开仓库本身不等于授予开源许可。
 

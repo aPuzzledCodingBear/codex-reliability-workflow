@@ -12,6 +12,10 @@ A portable, risk-adaptive personal workflow for complex, multi-step Codex tasks.
 
 See [POLICY.md](POLICY.md) and [WORKFLOW.md](WORKFLOW.md). Existing projects add or refresh their checklist on the next substantive session, not in a bulk migration. Missing critical evidence is UNVERIFIED. Verified errors are FAIL; review agreement is not evidence. Continue within authorized scope; ask for material user decisions and required approvals.
 
+## Continuous project supervision
+
+For an open entrusted project, continue from actual task results rather than waiting for a status request. Prefer completion callbacks, add bounded scheduled checks only as needed and supported, and retain a private next-action receipt or verifiable resumption condition. The continuation states (ACTIVE / CHECK / REPAIR / WAIT / DECISION / DONE / NO-GO) complement the existing gates; they do not introduce a new approval workflow. See [the continuation record and premature-stop audit](WORKFLOW.md#continuous-supervision-and-recovery). A local defect is not a reason to close the entire project. This policy describes behavior; installing it does not create a scheduler or guarantee that every client or hosted platform enforces resumption.
+
 ## Install
 
 Requires Python 3.11+ and a local Codex client supporting the documented custom-agent schema. Inspect the package before installing.
@@ -73,6 +77,8 @@ These are behavioral instructions, not hard CI enforcement, a separate read-only
 - [Settings and environment boundaries](https://learn.chatgpt.com/docs/developer-settings)
 - [Conformal Risk Control](https://arxiv.org/abs/2208.02814)
 - [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
+- [Effective harnesses for long-running agents (Anthropic, November 2025)](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
+- [Third Moment Research long-running agent case (OpenAI, October 2026)](https://openai.com/index/third-moment-research/)
 
 No license has been selected for this initial publication; public availability alone does not grant an open-source license.
 
