@@ -14,6 +14,7 @@ Suggested records:
 - `evidence/`: actual commands, outputs, source records, data, tests, screenshots or artifact links. Tool exit code alone is not semantic success.
 - `reviews/<artifact-version>/<reviewer>.json`: independent initial findings, then recorded resolution. Record distinct design intent/feasibility and execution coverage/evidence opinions; add counterexamples at the affected gate if needed. Do not share peer reviews or executor self-evaluation before initial independent judgment.
 - `decision.json`: unresolved findings, per-criterion result, completion status, next-round recommendation and rationale.
+- `continuation.json`: task-local, private current-state and next-action/resume record for an ongoing entrusted project; update after actual receipts or decisions, not speculative progress.
 
 Minimal acceptance item:
 ```json
@@ -35,6 +36,59 @@ Review report fields: reviewer identity, requested model/effort, confirmed model
 PASS requires adequate evidence for every critical requirement and no unresolved blocking finding. An agent saying PASS is not sufficient. The orchestrator must reconcile the evidence and check original user intent. A failed check can reveal a bad checker; investigate using evidence before changing either checker or deliverable. Do not weaken scope/thresholds; material user-goal or hard-boundary changes require user authorization. Repairs inside authorized scope need targeted rechecks and fresh review when material; no routine repeated approval. Freshness depends on content and environment, not only filename.
 
 Milestones must follow dependency edges. Verify high-impact data extraction, transformations, interfaces and integration before using them downstream. Checkpoint and recover locally rather than restarting everything. Sequential work stays sequential. Independent alternatives should be independently derived before comparison, where their benefit justifies cost.
+
+## Continuous supervision and recovery
+
+This continuation protocol applies to existing substantive projects and their affected branches, without introducing an extra L2 gate. At each callback or checkpoint, first reconcile the original goal/baseline version, authorization and evidence, then choose the next runnable in-scope action. Prefer a completion callback or a verified dependency event. Where supported, register a bounded scheduled check only when needed for recovery or an expected result, with a clear stop or escalation condition. A callback or scheduled check is a way to resume, not a claim that work happened. If the platform cannot run or wake work independently, preserve the handoff and state that constraint honestly. Do not assume instructions in this repository install a scheduler or monitoring service.
+
+Keep one compact private record per active project (and per independently blocked branch when necessary). Example field structure; values below are illustrative, not evidence or actual IDs:
+
+```json
+{
+  "goal_ref": "baseline.md",
+  "baseline_version": "B1",
+  "authorization_ref": "approval.json",
+  "scope": "project or identified affected branch",
+  "state": "ACTIVE",
+  "latest_evidence_refs": [],
+  "next_action": {
+    "description": "Concrete authorized action and expected acceptance",
+    "owner": "responsible executor",
+    "execution_receipt_ref": "evidence/accepted-task-receipt.json",
+    "callback_or_resume_condition": "Verified task completion or bounded check",
+    "fallback_check_receipt_ref": null,
+    "stop_condition": "Acceptance, genuine blocker or exhausted useful in-scope work"
+  },
+  "blocking_reason": null,
+  "decision_options_ref": null,
+  "last_verified_at": null,
+  "next_check_at": null,
+  "retry_count_since_new_evidence": 0,
+  "rollback_ref": null,
+  "terminal_evidence_refs": []
+}
+```
+
+States are those in POLICY.md: ACTIVE, CHECK, REPAIR, WAIT, DECISION, DONE and NO-GO. A receipt must identify an actual accepted execution, verified running task, observed result or supported scheduled check, not an intention to launch one. The resume/decision condition must be concrete and independently checkable; a WAIT or DECISION record names the dependency or decision owner and why independent progress cannot continue. A known authorized action without dispatch or a verified resume path is an open action, not a waiting state. On completion, check the actual result and run the existing acceptance gate, target a correction if necessary, or start the next action. On failure, preserve useful artifacts, diagnose repeated unproductive attempts and explicitly record rollback and invalidated evidence. Terminal state applies to the declared project goal, not merely an artifact, a passing subtest or failed branch.
+
+### Measuring premature stops and unnecessary user intervention
+
+For retrospective stop/transition audits, record the time, original goal and affected branch, evidence available at the stop, last verified state, authorization, actual next-task receipt or resume condition, and subsequent actions/outcomes. Classify the observed stop or transition separately from the state machine:
+
+| Class | Evidence-supported interpretation |
+| --- | --- |
+| A | Original goal was actually accepted. |
+| B | A new or genuine permission, physical input, external dependency or necessary user decision blocked meaningful in-scope progress. |
+| C | A tool or platform failure blocked execution; distinguish a technical failure from loss of the task goal. |
+| D | An authorized, meaningful next action remained executable, but was not dispatched or assigned a real continuation path. |
+| E | Autonomous continuation actually occurred, supported by an execution receipt or observed action. |
+| UNKNOWN | Records are inadequate to classify; missing receipt alone is not proof of D. |
+
+Choose the best-supported primary class and note concurrent blockers; use UNKNOWN when the observed evidence cannot distinguish them. A later user nudge containing no new task-relevant information, followed by meaningful in-scope progress, is evidence against the claim that waiting for the user was necessary. Label it as a retrospective finding; do not infer causation or prevented rework solely from the nudge. Track a comparable cohort of open projects and stop/transition events, including those that continued without user intervention.
+
+Add to the private events record, as relevant: result-ready time and verified response time (callback-to-action/decision latency); whether a later user message added task-relevant information; actual scheduled/dispatch receipt and next action; repeated failures without new evidence and whether diagnosed; any open action with neither a receipt nor a verified continuation condition; human interruptions/time; genuine terminal acceptance, evidence-based stop and rollback. Record UNKNOWN for unavailable observations. Count useful outcomes and unnecessary polling/retry costs as well as intervention frequency; no metric is a standalone success target. Compare matched task classes and actual outcomes, distinguishing planned, accepted, running, completed and verified. Do not publish private runtime IDs, receipts, logs, timestamps, local paths or original dialogue; only disclose authorized sanitized aggregates and generic mechanisms.
+
+Public practice examples: Anthropic's November 2025 long-running agent harness reports incremental work and durable progress/acceptance artifacts across sessions. OpenAI's October 2026 Third Moment Research case describes coordinating long-running work and reducing polling overhead. These motivate continuation and bounded callbacks/checks; neither proves the reliability or universal applicability of this protocol. See the README references.
 
 Reliability evaluation: compare direct/tool verification, targeted review, parallel two-review gates and optional third counterexample review at matched task classes and measured costs. Evaluate the complete frozen workflow on held-out tasks with trusted outcome labels, including goal fulfillment, unwanted side effects and delayed escaped defects. Separate per-task failure from per-claim or per-step failure. Report accepted-output error rate alongside completion/coverage, and failures/abstentions over all attempts. Reviewer agreement is not a ground-truth label. Track pre-execution warnings, pre-delivery interception, user-first detection, elapsed detection delay, false alarms, rework and extra review cost separately. A retrospective flag is possible detection, not proven prevented rework.
 
