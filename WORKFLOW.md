@@ -16,6 +16,8 @@ Suggested records:
 - `decision.json`: unresolved findings, per-criterion result, completion status, next-round recommendation and rationale.
 - `continuation.json`: task-local, private current-state and next-action/resume record for an ongoing entrusted project; update after actual receipts or decisions, not speculative progress.
 
+For each consequential decision in an L2 branch, place one source-bound decision record in the existing frozen plan and link it from the corresponding event: original purpose/constraint references, actual acceptance gap, simplest feasible established alternative and evidence for any more elaborate choice, next bounded action, budget/stop condition, current scope and revision, and actual execution receipt. Use the existing lock/review machinery; a prose record is not a new mechanical guard. Record the first observable deviation, first interception and concrete corrective action where available. Separate genuine user direction or decisions from avoidable user chases/corrections, tag both if applicable, count distinct incidents and interruptive user turns separately, and keep actual guard/rework effort or cost separate from tool wall time. Do not add polling, duplicate reviews, synthetic cases or an unguarded duplicate live run solely to collect metrics. Compare only eligible accepted real outcomes with like-for-like evidence; unknown stays unknown. No mandatory record for routine L0/L1 actions.
+
 Minimal acceptance item:
 ```json
 {
