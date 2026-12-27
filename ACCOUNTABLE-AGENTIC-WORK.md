@@ -4,6 +4,8 @@
 
 I developed this as a personal exploration of agentic work, on my own time, using my own equipment and funds. All named cases are my independent personal projects; no employer resources, code, confidential information or work projects are part of this study. I directed and experimented with AI agents, rather than claiming to have manually implemented every artifact.
 
+During a roughly six-month personal exploration of agentic workflows, I moved from comparatively bounded sequential work in June and July 2026 to longer, concurrent personal projects as persistent assistants such as Dot entered my workflow. Earlier questions about review effort and end-to-end goal drift became questions about accountability and continuity at higher delegation complexity. The frozen December sample below is a narrower retrospective evidence window, not six months of independently labeled observations.
+
 ## Problem and hypothesis
 
 A human learns during work: experience, performance feedback and incentives may change later behavior. In many deployed LLM workflows, the operator invokes a pretrained model without updating its parameters; role/context and external memory can change, but direct weight training is separate. Traditional software also has failure modes, including nondeterminism, so neither "all previous tools are deterministic" nor "all management is reward/punishment" is a defensible universal assertion. The narrower question matters: how can a fallible agentic system deliver accountable work without assuming persistent intrinsic incentives, online model retraining, or a human rechecking every intermediate result?
