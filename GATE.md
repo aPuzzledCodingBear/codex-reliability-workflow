@@ -154,3 +154,7 @@ An adopting repository must attach a trusted required status or deployment
 check to the real release action and protect the gate implementation and
 authority source where bypass matters. Do not add private work bundles to a
 public PR.
+
+## Risk-proportionate entrypoint boundary (2026-12-27)
+
+This change clarifies orchestration routing, not the executable gate's authorization model. A project remains L2; an ordinary in-scope reversible diagnostic can stay L0/L1 if it is not an already guarded entrypoint, has a current reviewed parent and bounded resources, produces exact observed evidence, and cannot promote or alter the reviewed deliverable. An already guarded design/run/release must continue to use the locked CLI; its exact existing digest and outstanding approvals remain valid. Do not skip a guard by labeling blocked work a micro-test. A consequential route change, stale evidence, material permission/constraint/acceptance change, expansion or release retains full review. This documentation change adds no global interceptor and does not itself provide a new batch execution privilege.

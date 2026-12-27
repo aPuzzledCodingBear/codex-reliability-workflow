@@ -85,3 +85,5 @@ The CLI enforces only the execution and local artifact promotion paths integrate
 No license has been selected for this initial publication; public availability alone does not grant an open-source license.
 
 Model selection and dated pricing evidence: [English / 中文](MODEL-SELECTION.md).
+
+Practitioner research note: [Accountable agentic work (English)](ACCOUNTABLE-AGENTIC-WORK.md) · [中文](ACCOUNTABLE-AGENTIC-WORK.zh-CN.md). The note describes observed cases, not calibrated effectiveness.

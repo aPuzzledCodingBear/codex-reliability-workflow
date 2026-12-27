@@ -87,3 +87,5 @@ python3 install.py --dry-run
 初次发布尚未选择许可证；公开仓库本身不等于授予开源许可。
 
 模型选择与带日期的定价依据：[English / 中文](MODEL-SELECTION.md)。
+
+实践研究笔记：[中文](ACCOUNTABLE-AGENTIC-WORK.zh-CN.md) · [English](ACCOUNTABLE-AGENTIC-WORK.md)。仅描述已观测的案例，未宣称已校准的效果。
