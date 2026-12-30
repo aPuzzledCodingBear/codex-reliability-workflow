@@ -35,7 +35,15 @@ python3 install.py --policy-only
 
 The complete parsed TOML is checked against exactly the intended changes. Unsupported layouts fail before writes rather than silently changing unrelated content.
 
-## Role templates and v2.1 migration
+## Project decisions in v2.2.1
+
+The project owner handles technical decisions, corrections and delivery. The coordinator tracks results. This replaces automatic upward escalation for routine uncertainty and merges duplicate handoff checks into one project decision. Existing approval boundaries and guarded execution stay in place. Policy-only updates preserve installed roles, so compare the lightweight worker template separately.
+
+In a local deployment, five fresh prompt renderings contained the updated guidance. Nine role profiles parsed and 23 isolated routing checks passed. These are deployment checks. They cannot prove that ongoing sessions reloaded, that a model judged the evidence correctly or that supervision costs fell. The portable [example](examples/project-decision/decision.py) uses synthetic inputs. It omits private adapters and logs.
+
+Review naturally occurring decisions at days 3 and 7 from activation. Compare similar work by phase and risk. Count eligible decisions independently of receipts, distinguish incidents from repeated reminders and exclude ordinary acceptance, user choices and test calls. Track missed checks, false holds, rework, resumption and verified delivery. Report missing exposure, time or attributable cost as unknown. No effectiveness result is available yet.
+
+## Role templates and migration
 
 The [role settings](MODEL-SELECTION.md) cover planning, bounded work and independent review. To preserve the current main model, use the policy-only installation and separately compare and back up the nine role files before copying any desired templates. The full installer changes client defaults. If a previous manual installation appended duplicate route guidance outside the managed markers, compare it with [GATE.md](GATE.md) before retiring only the duplicate text.
 

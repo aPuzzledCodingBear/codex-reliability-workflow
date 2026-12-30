@@ -1,4 +1,4 @@
-# Reliability workflow v2.1
+# Reliability workflow v2.2.1
 
 Use the L0/L1/L2 guidance in the active global `AGENTS.md` or `AGENTS.override.md`. L0 needs no record. A short goal and verification note usually suffice for L1. Read the relevant section below for complex tasks. [GATE.md](GATE.md) defines the guarded L2 contract and entrypoints.
 
@@ -30,7 +30,9 @@ At a consequential transformation, reuse existing checks first. Freeze expected 
 
 ## Continuous supervision and recovery
 
-At handoff, callback or resumption, reconcile the original goal, authorization and latest evidence. Keep one current view per ongoing project, splitting out independently blocked branches only as needed. Include the responsible owner, last verified result, next action and receipt or concrete resume condition. Preserve the stop condition and rollback point.
+At an L2 handoff, consequential choice or substantive resumption, the project owner reconciles the original goal, authorization and latest evidence. Reuse one existing project record or its adapter. Connect the criterion and remaining gap to the actual evidence revision, proposed route and budget stop. Distinguish local progress from full delivery. A coordinator relays this decision. External lock adjudication remains with the designated authority.
+
+For example, a faster parser can close a timing probe while missing rows still block delivery. Inspect one failing batch under the existing budget before expanding the route. If a user closes that scope, stop immediately and keep unverified claims open. A stale receipt sends only the affected decision back for repair. The [offline example](examples/project-decision/decision.py) illustrates these distinctions without executing work or granting release. The installer does not install a runtime hook. Keep one current view per ongoing project, splitting out independently blocked branches only as needed. Include the responsible owner, last verified result, next action and receipt or concrete resume condition. Preserve the stop condition and rollback point.
 
 | State | Required action or evidence |
 | --- | --- |

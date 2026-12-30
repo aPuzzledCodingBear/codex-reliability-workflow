@@ -47,9 +47,9 @@ These are credit rates, not USD API rates or an estimate of included subscriptio
 
 ### Quality and escalation / 质量与升级
 
-Official positioning favors 6.2 Sol for everyday coding/cost balance and 6.2 Astra for the hardest professional work. Retain medium effort for ordinary orchestration: evaluating dependencies and deciding delegation merit real reasoning. Keep high for frontier review instead of weakening acceptance to save tokens. Luna is restricted to mechanically clear low-risk work; failed checks or ambiguity escalate to Sol. Terra is a specialization, not a replacement for general reasoning or frontier acceptance. Legacy models remain available as explicit alternatives rather than automatic fallbacks; temporary promotions do not justify a permanent default.
+Official positioning favors 6.2 Sol for everyday coding/cost balance and 6.2 Astra for the hardest professional work. Retain medium effort for ordinary orchestration: evaluating dependencies and deciding delegation merit real reasoning. Keep high for frontier review instead of weakening acceptance to save tokens. Luna handles mechanically clear low-risk work. The project owner evaluates failed checks and selects stronger review when justified. Terra is a specialization, not a replacement for general reasoning or frontier acceptance. Legacy models remain available as explicit alternatives rather than automatic fallbacks; temporary promotions do not justify a permanent default.
 
-根据官方定位，6.2 Sol 适合日常编程与成本平衡，6.2 Astra 用于困难专业工作。编排保留 medium，避免削弱复杂度和依赖判断；审核保留 high，不能为省 token 放松验收。Luna 只处理明确低风险任务，歧义或验证失败升级到 Sol。Terra 用于专项视觉操作，不替代通用推理和独立验收。旧模型仅作显式备选，临时优惠不作为长期默认理由。
+根据官方定位，6.2 Sol 适合日常编程与成本平衡，6.2 Astra 用于困难专业工作。编排保留 medium，避免削弱复杂度和依赖判断；审核保留 high，不能为省 token 放松验收。Luna 只处理明确低风险任务。项目负责人根据失败证据或歧义决定是否需要更强复核。Terra 用于专项视觉操作，不替代通用推理和独立验收。旧模型仅作显式备选，临时优惠不作为长期默认理由。
 
 Do not automatically enable Fast/Ultrafast or max/ultra. Keep the user's existing speed setting unchanged; speed multipliers may raise usage. Preserve standard one-review and enhanced three-review modes. Escalation changes model/effort only when justified; material scope/resource changes still follow human approval rules.
 
