@@ -8,7 +8,7 @@ A portable, risk-adaptive personal workflow for complex, multi-step Codex tasks.
 
 - **L0**: simple questions, status and reversible, directly checkable changes; direct work and factual checks as needed.
 - **L1**: bounded multi-step work; brief baseline, design, execution and verification; targeted independence when a consequential disagreement warrants it.
-- **L2**: delegated projects, dependent stages, hard-to-verify or high-impact decisions; risk assessment → versioned first-principles checklist → design → parallel design review → execution → parallel execution audit → delivery. Two independent viewpoints at each gate; a third counterexample review when justified. Check original intent at initiation/resumption, design release and final acceptance. Factual anomalies trigger local source checks; changed goals, contradicted assumptions or proxy-as-acceptance trigger a focused first-principles review, then redesign only when needed.
+- **L2**: reserve full design and release reviews for consequential or hard-to-verify work. Reuse current authority for bounded reversible work inside a reviewed branch. Existing guarded calls always retain their checks.
 
 See [POLICY.md](POLICY.md) and [WORKFLOW.md](WORKFLOW.md). Existing projects add or refresh their checklist on the next substantive session, not in a bulk migration. Missing critical evidence is UNVERIFIED. Verified errors are FAIL; review agreement is not evidence. Continue within authorized scope; ask for material user decisions and required approvals.
 
@@ -31,21 +31,15 @@ python3 install.py --policy-only
 
 `--target PATH` selects a Codex home. Otherwise the installer uses `CODEX_HOME`, falling back to `~/.codex`. Start a new session or restart the client afterward; existing sessions can retain old instructions.
 
-`--policy-only` updates only the versioned policy and evidence workflow; it preserves all model, role, and other client settings. Without this option, the legacy full installer merges a marked block into global `AGENTS.md` and an existing `AGENTS.override.md`, installs nine custom roles and `reliability/WORKFLOW.md`, enables up to three child threads, and sets main/default child model to `gpt-6.2-sol` with medium reasoning. It preserves unrelated instructions and settings, including permissions, authentication, provider, MCP and plugins. Replaced files are backed up. Repeated installation is idempotent.
+`--policy-only` updates the managed policy, workflow, gate guide and checker; it preserves all model, role, and other client settings. Without this option, the legacy full installer merges a marked block into global `AGENTS.md` and an existing `AGENTS.override.md`, installs nine custom roles and `reliability/WORKFLOW.md`, enables up to three child threads, and sets main/default child model to `gpt-6.2-sol` with medium reasoning. It preserves unrelated instructions and settings, including permissions, authentication, provider, MCP and plugins. Replaced files are backed up. Repeated installation is idempotent.
 
 The complete parsed TOML is checked against exactly the intended changes. Unsupported layouts fail before writes rather than silently changing unrelated content.
 
-## Models
+## Role templates and v2.1 migration
 
-| Role | Requested model | Reasoning |
-| --- | --- | --- |
-| Main orchestrator / worker | `gpt-6.2-sol` | medium |
-| Difficult planner | `gpt-6.2-sol` | high |
-| Plan / acceptance / enhanced reviewers | `gpt-6.2-astra` | high |
-| Narrow low-risk worker | `gpt-6-luna` | medium |
-| Visual / computer-use specialist | `gpt-6.1-terra` | medium |
+The [role settings](MODEL-SELECTION.md) cover planning, bounded work and independent review. To preserve the current main model, use the policy-only installation and separately compare and back up the nine role files before copying any desired templates. The full installer changes client defaults. If a previous manual installation appended duplicate route guidance outside the managed markers, compare it with [GATE.md](GATE.md) before retiring only the duplicate text.
 
-These are requested settings, not proof of model access. If a model is unavailable, explicitly choose an available replacement and update `POLICY.md` and the role TOML files before reinstalling. If changing the main/default child model, also update its settings and semantic-preservation expectations in `install.py`. Do not silently downgrade reviews. Names and supported settings may change between client releases.
+The global policy routes work. [WORKFLOW.md](WORKFLOW.md) keeps evidence and recovery guidance on demand. GATE.md owns the guarded record format. This revision leaves the executable, authority checks and review counts intact. Use existing task traces to compare interventions, verified outcomes and review cost by task class. Static byte counts alone cannot measure token or cost savings.
 
 ## Multiple devices
 
@@ -84,6 +78,6 @@ The CLI enforces only the execution and local artifact promotion paths integrate
 
 No license has been selected for this initial publication; public availability alone does not grant an open-source license.
 
-Model selection and dated pricing evidence: [English / 中文](MODEL-SELECTION.md).
+Current role settings and historical pricing evidence in [English / 中文](MODEL-SELECTION.md).
 
 Practitioner research note: [Accountable agentic work (English)](ACCOUNTABLE-AGENTIC-WORK.md) · [中文](ACCOUNTABLE-AGENTIC-WORK.zh-CN.md). The note describes observed cases, not calibrated effectiveness.
