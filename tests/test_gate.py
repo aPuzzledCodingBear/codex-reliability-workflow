@@ -79,12 +79,26 @@ class Bundle:
                           "cwd": ".", "script": script,
                           "argv": ["started.txt"], "inputs": [self.original]},
         }
+        # Deliberately synthetic files exercise admission and binding, not real engineering outcomes.
+        self.route_source = put(self.root, "route/source.txt", b"SYNTHETIC fixture: ordered replay is the existing method.\n")
+        self.route_trial = put(self.root, "route/trial.txt", b"SYNTHETIC fixture: ordered=100 unique=100\n")
+        self.plan["route_evidence"] = {
+            "kind": "research", "scope": self.contract["scope"], "revision": "v1",
+            "purpose": "Evaluate ordered reconnection", "gap": "Synthetic uncertainty",
+            "selected_route": "Existing ordered replay", "why_simplest": "No new mechanism",
+            "bounded_action": "One offline synthetic check", "budget_stop": "One invocation",
+            "stage": "research", "method_and_falsifier": "Check order; a reorder disproves it",
+            "references": [{**self.route_source, "kind": "primary-source",
+                            "locator": "synthetic source fixture", "relevance": "method"}],
+        }
         self.plan_ref = put(self.root, "plan.json", self.plan)
         self.intakes = {}
         self.designs = {}
         self.lock = {"schema": 1, "current_intent_sha256": self.current, "scope": self.contract["scope"],
                      "revision": "v1", "contract": self.contract_ref, "plan": self.plan_ref,
-                     "intakes": {}, "design_reviews": {}, "release_audits": {}}
+                     "intakes": {}, "design_reviews": {}, "release_audits": {},
+                     "route_kind": "research",
+                     "route_evidence_sha256": manifest_digest(self.plan["route_evidence"])}
         for role in ("intent", "feasibility"):
             intake = {"role": role, "reviewer": f"{role}-assessor", "receipt": f"{role}-first-read",
                       "status": "PASS", "current_intent_sha256": self.current,
@@ -97,6 +111,9 @@ class Bundle:
             review = {"role": role, "reviewer": intake["reviewer"], "receipt": f"{role}-comparison",
                       "intake_sha256": initial["sha256"], "contract_sha256": self.contract_ref["sha256"],
                       "plan_sha256": self.plan_ref["sha256"], "status": "PASS",
+                      "route_check": {"status": "PASS", "kind": "research",
+                                      "evidence_sha256": self.lock["route_evidence_sha256"],
+                                      "finding": "Synthetic route fixture, not actual engineering evidence."},
                       "comparisons": {k: {"interpretations": [f"{role}-{k}"], "status": "PASS",
                                           "reason": "Plan tests interrupted ordered replay, not a ping alone."}
                                       for k in self.contract["items"]}}
@@ -125,9 +142,24 @@ class Bundle:
             self.audits[role] = audit
             self.lock["release_audits"][role] = put(self.root, f"reviews/{role}.json", audit)
 
+    def rebind_route(self, kind, **fields):
+        evidence = self.plan["route_evidence"]
+        evidence.update(kind=kind, **fields)
+        self.lock["route_kind"] = kind
+        self.lock["route_evidence_sha256"] = manifest_digest(evidence)
+        self.lock["plan"] = put(self.root, "plan.json", self.plan)
+        for role, review in self.designs.items():
+            review["plan_sha256"] = self.lock["plan"]["sha256"]
+            review["route_check"].update(kind=kind, evidence_sha256=self.lock["route_evidence_sha256"])
+            self.lock["design_reviews"][role] = put(self.root, f"reviews/{role}-design.json", review)
+
+    def trial_ref(self):
+        return {**self.route_trial, "kind": "raw-trial", "locator": "synthetic trace", "relevance": "mechanism test"}
+
     def cli(self, action, phase=None, *, gate=ROOT / "reliability/gate.py", current=None, lock=None,
-            destination=None, current_revision=None, current_scope=None):
+            destination=None, current_revision=None, current_scope=None, lock_mode=0o600):
         put(self.parent, self.file.name, self.lock)
+        self.file.chmod(lock_mode)
         cmd = [sys.executable, "-B", str(gate), action, "--bundle", str(self.root),
                "--lock", str(lock or self.file), "--current-intent-sha256", current or self.current,
                "--current-scope", current_scope or self.contract["scope"],
@@ -299,7 +331,71 @@ class GateTests(unittest.TestCase):
     def test_lock_is_outside_mutable_bundle(self):
         wrong_path = self.b.root / "authority-lock.json"
         put(self.b.root, wrong_path.name, self.b.lock)
+        wrong_path.chmod(0o600)
         self.assertDecision(self.b.cli("check", "design", lock=wrong_path), contains="outside")
+
+    def test_route_old_lock_and_broad_permissions_block(self):
+        self.assertDecision(self.b.cli("check", "design", lock_mode=0o644), contains="owner-only")
+        del self.b.lock["route_kind"]
+        self.assertDecision(self.b.cli("check", "design"), contains="missing root-owned route_kind")
+
+    def test_route_source_hash_and_review_binding(self):
+        (self.b.root / self.b.route_source["path"]).write_text("Changed source")
+        self.assertDecision(self.b.cli("check", "design"), contains="digest mismatch")
+        (self.b.root / self.b.route_source["path"]).write_bytes(b"SYNTHETIC fixture: ordered replay is the existing method.\n")
+        self.b.designs["intent"]["route_check"]["evidence_sha256"] = "a" * 64
+        self.b.lock["design_reviews"]["intent"] = put(self.b.root, "reviews/intent-design.json", self.b.designs["intent"])
+        self.assertDecision(self.b.cli("check", "design"), contains="independently assess exact route evidence")
+
+    def test_route_probe_never_releases(self):
+        self.b.rebind_route("existing-probe", stage="probe-only", prior_probe_status="none")
+        self.assertDecision(self.b.cli("check", "design"), contains="stable probe ID")
+        self.b.lock["probe_id"] = "a" * 64
+        self.assertDecision(self.b.cli("check", "design"), 0)
+        self.assertDecision(self.b.cli("promote"), contains="probe-only route cannot release")
+        self.assertFalse(self.b.destination.exists())
+        self.b.rebind_route("existing-probe", prior_probe_status="already-run")
+        self.assertDecision(self.b.cli("check", "design"), contains="repeated probe")
+
+    def test_route_reuse_requires_adjudicated_trial_pass(self):
+        refs = self.b.plan["route_evidence"]["references"] + [self.b.trial_ref()]
+        self.b.rebind_route("reuse-validated", stage="validated-route", references=refs, trial_outcome="FAIL", trial_limits="Synthetic fixture only")
+        self.assertDecision(self.b.cli("check", "design"), contains="failed trial")
+        self.b.rebind_route("reuse-validated", trial_outcome="PASS")
+        self.assertDecision(self.b.cli("check", "design"), contains="missing root adjudication")
+        self.b.lock["trial_adjudication"] = {"outcome":"PASS", "raw_trial_sha256": self.b.route_trial["sha256"],
+                                             "prior_scope":"synthetic earlier test", "semantic_outcome":"synthetic ordered replay",
+                                             "limits":"Synthetic fixture only"}
+        self.assertDecision(self.b.cli("check", "design"), 0)
+        self.b.rebind_route("reuse-validated", scope="changed")
+        self.assertDecision(self.b.cli("check", "design"), contains="scope/revision")
+
+    def test_route_custom_probe_requires_real_counterevidence_binding(self):
+        refs = self.b.plan["route_evidence"]["references"] + [self.b.trial_ref()]
+        self.b.rebind_route("custom-probe", stage="probe-only", prior_probe_status="none", references=refs,
+                            existing_outcome="FAIL", existing_counterevidence="Synthetic failed comparator",
+                            trial_limits="Synthetic fixture only")
+        self.b.lock["probe_id"] = "b" * 64
+        self.assertDecision(self.b.cli("check", "design"), contains="missing root adjudication")
+        self.b.lock["trial_adjudication"] = {"outcome":"FAIL", "raw_trial_sha256": self.b.route_trial["sha256"],
+                                             "prior_scope":"synthetic earlier test", "semantic_outcome":"synthetic counterexample",
+                                             "limits":"Synthetic fixture only"}
+        self.assertDecision(self.b.cli("check", "design"), 0)
+        self.assertDecision(self.b.cli("promote"), contains="probe-only route cannot release")
+
+    def test_route_technical_fix_bound_to_parent_and_not_release(self):
+        old_plan = put(self.b.root, "route/parent-plan.json", self.b.plan)
+        old_lock = put(self.b.root, "route/parent-lock.json", {"plan": old_plan, "scope": self.b.lock["scope"]})
+        refs = [{**old_plan, "kind":"prior-reviewed-plan", "locator":"synthetic reviewed plan", "relevance":"parent"},
+                {**old_lock, "kind":"prior-lock", "locator":"synthetic parent lock", "relevance":"parent"},
+                self.b.trial_ref()]
+        self.b.rebind_route("technical-fix", stage="within-reviewed-route", references=refs,
+                            same_constraints=True, observed_defect="Synthetic observed defect")
+        self.assertDecision(self.b.cli("check", "design"), contains="bound parent lock")
+        self.b.lock["parent_route"] = {"plan_sha256":old_plan["sha256"], "lock_sha256":old_lock["sha256"], "scope":self.b.lock["scope"]}
+        self.assertDecision(self.b.cli("check", "design"), 0)
+        self.assertDecision(self.b.cli("promote"), contains="probe-only route cannot release")
+        self.assertFalse(self.b.destination.exists())
 
     def test_installed_entrypoint(self):
         target = self.b.parent / "test-codex-home"

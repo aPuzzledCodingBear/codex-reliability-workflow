@@ -145,8 +145,76 @@ def cite(sources, excerpt):
           "source quote absent from exact original source")
 
 
+def route_check(root, lock, plan):
+    """Evidence-bound route admission for new guarded L2 plans; not a truth oracle."""
+    kinds = {"existing-probe", "reuse-validated", "custom-probe", "custom-refine", "technical-fix", "research"}
+    kind = lock.get("route_kind")
+    check(kind in kinds, "missing root-owned route_kind; old approvals cannot initiate new work")
+    evidence = plan.get("route_evidence")
+    check(isinstance(evidence, dict), "missing route_evidence for existing-solution-first decision")
+    check(lock.get("route_evidence_sha256") == manifest_digest(evidence)
+          and evidence.get("kind") == kind and evidence.get("scope") == lock["scope"]
+          and evidence.get("revision") == lock["revision"], "route evidence not bound to root scope/revision")
+    for field in ("purpose", "gap", "selected_route", "why_simplest", "bounded_action", "budget_stop"):
+        check(isinstance(evidence.get(field), str) and bool(evidence[field].strip()), "missing route decision " + field)
+    refs = evidence.get("references")
+    check(isinstance(refs, list) and refs, "missing checkable source/receipt references")
+    types = set()
+    seen = set()
+    for ref in refs:
+        check(isinstance(ref, dict) and ref.get("kind") in {"primary-source", "raw-trial", "prior-reviewed-plan", "prior-lock"}, "invalid route reference kind")
+        check(isinstance(ref.get("locator"), str) and bool(ref["locator"].strip()), "missing route reference origin")
+        check(isinstance(ref.get("relevance"), str) and bool(ref["relevance"].strip()), "missing relevance to current decision")
+        file = checked_file(root, ref)
+        check(file.stat().st_size > 0 and ref["path"] not in seen, "empty/repeated route evidence")
+        seen.add(ref["path"]); types.add(ref["kind"])
+    check("primary-source" in types or kind == "technical-fix", "no real existing option/method source")
+    if kind in {"existing-probe", "custom-probe"}:
+        check(re.fullmatch(r"[0-9a-f]{64}", str(lock.get("probe_id", ""))) is not None, "missing root-owned stable probe ID")
+        check(evidence.get("prior_probe_status") == "none", "repeated probe requires a different approved purpose")
+    def adjudicated(outcome):
+        adjudication = lock.get("trial_adjudication")
+        check(isinstance(adjudication, dict) and adjudication.get("outcome") == outcome,
+              "missing root adjudication of actual semantic result")
+        ref_hashes = {ref["sha256"] for ref in refs if ref["kind"] == "raw-trial"}
+        check(adjudication.get("raw_trial_sha256") in ref_hashes
+              and all(isinstance(adjudication.get(k), str) and adjudication[k].strip()
+                      for k in ("prior_scope", "semantic_outcome", "limits")),
+              "root adjudication not bound to raw trial and relevant limits")
+        check(evidence.get("trial_limits") == adjudication["limits"], "trial limits not bound")
+    if kind == "existing-probe":
+        check(evidence.get("stage") == "probe-only", "existing probe may not authorize expansion/release")
+        check(evidence.get("prior_probe_status") == "none", "no repeated probe without root decision")
+    elif kind in {"reuse-validated", "custom-refine"}:
+        check(evidence.get("stage") == "validated-route" and "raw-trial" in types, "missing executed trial for refinement")
+        check(evidence.get("trial_outcome") == "PASS", "unverified/failed trial cannot justify expansion")
+        adjudicated("PASS")
+    elif kind == "custom-probe":
+        check(evidence.get("stage") == "probe-only", "custom probe may not authorize expansion/release")
+        check(evidence.get("existing_outcome") in {"FAIL", "INAPPLICABLE", "NO_FEASIBLE_ROUTE"}, "must test or establish why existing solution cannot satisfy original goal")
+        if evidence.get("existing_outcome") == "FAIL":
+            check("raw-trial" in types, "missing actual failed existing-solution test")
+            adjudicated("FAIL")
+        check(bool(evidence.get("existing_counterevidence")), "missing falsifying evidence against existing route")
+    elif kind == "technical-fix":
+        check(evidence.get("stage") == "within-reviewed-route" and {"prior-reviewed-plan", "prior-lock", "raw-trial"} <= types, "missing parent reviewed route / observed defect")
+        check(evidence.get("same_constraints") is True and isinstance(evidence.get("observed_defect"), str) and evidence["observed_defect"].strip(), "technical fix scope not anchored")
+        parent = lock.get("parent_route", {})
+        plan_refs = [r for r in refs if r["kind"] == "prior-reviewed-plan" and r["sha256"] == parent.get("plan_sha256")]
+        lock_refs = [r for r in refs if r["kind"] == "prior-lock" and r["sha256"] == parent.get("lock_sha256")]
+        check(len(plan_refs) == len(lock_refs) == 1, "technical fix lacks independently bound parent lock and plan")
+        prev = checked_json(root, lock_refs[0])
+        check(prev["plan"]["sha256"] == parent["plan_sha256"] and prev["scope"] == parent.get("scope")
+              and parent["plan_sha256"] != lock["plan"]["sha256"], "technical fix parent identity mismatch")
+    elif kind == "research":
+        check(evidence.get("stage") == "research" and bool(evidence.get("method_and_falsifier")), "research route lacks method and falsifier")
+    return kind, manifest_digest(evidence)
+
+
+
 def assess(root, lock_path, current, current_scope, current_revision, phase, report):
     check(lock_path.is_file() and not lock_path.is_symlink(), "trusted lock must be a regular file")
+    check(lock_path.stat().st_uid == os.getuid() and lock_path.stat().st_mode & 0o077 == 0, "external root lock must be owner-only")
     check(not lock_path.resolve().is_relative_to(root), "trusted lock must be outside the mutable bundle")
     lock = decode(lock_path.read_bytes())
     require(type(lock["schema"]) is int and lock["schema"] == 1, "unsupported lock schema")
@@ -161,6 +229,8 @@ def assess(root, lock_path, current, current_scope, current_revision, phase, rep
           plan["contract_sha256"] == contract_hash, "scope/revision/plan binding mismatch")
     say(lock["scope"])
     say(lock["revision"])
+    route_kind, route_digest = route_check(root, lock, plan)
+    check(phase == "design" or route_kind not in {"existing-probe", "custom-probe", "technical-fix"}, "probe-only route cannot release")
     current_source = say(contract["current_source"])
     source_manifest = record(contract["sources"])
     source_manifest_sha256 = manifest_digest(source_manifest)
@@ -252,6 +322,8 @@ def assess(root, lock_path, current, current_scope, current_revision, phase, rep
             check(status(item["status"]) == "PASS", "material disagreement: " + key)
         check(used == set(interpretations), "an original interpretation was omitted")
         check(status(review["status"]) == "PASS", "design review did not pass: " + role)
+        rr = review.get("route_check", {})
+        check(isinstance(rr, dict) and rr.get("status") == "PASS" and rr.get("kind") == route_kind and rr.get("evidence_sha256") == route_digest and isinstance(rr.get("finding"), str) and bool(rr["finding"].strip()), "review did not independently assess exact route evidence: " + role)
 
     say(plan["release_destination"])
     if phase == "design":
@@ -374,6 +446,20 @@ def main(argv=None):
         if args.action == "promote":
             promote(plan, *bound, args.destination)
         if args.action == "run-design":
+            # The root assigns a stable ID for the same purpose. Atomic reservation
+            # permits one actual attempt per ID, regardless of bundle/lock filename.
+            frozen_lock = decode(args.lock.read_bytes())
+            if frozen_lock.get("route_kind") in {"existing-probe", "custom-probe"}:
+                probe_dir = Path(__file__).resolve().parent / "probe-use"
+                probe_dir.mkdir(mode=0o700, exist_ok=True)
+                check(probe_dir.is_dir() and not probe_dir.is_symlink() and probe_dir.stat().st_uid == os.getuid() and probe_dir.stat().st_mode & 0o077 == 0, "probe ledger must be owner-only")
+                probe = probe_dir / (frozen_lock["probe_id"] + ".json")
+                try:
+                    fd = os.open(probe, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                except FileExistsError:
+                    raise Blocked("probe ID already consumed; do not retry or relabel")
+                with os.fdopen(fd, "w") as stream:
+                    json.dump({"scope": frozen_lock["scope"], "revision": frozen_lock["revision"], "plan": frozen_lock["plan"]["sha256"]}, stream)
             code = run_design(root, plan)
             if code:
                 out["command_exit"] = code

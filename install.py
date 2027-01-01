@@ -45,6 +45,11 @@ def set_table(text, table, settings):
     for key, value in settings.items():
         pattern = re.compile(r'^\s*' + re.escape(key) + r'\s*=')
         hits = [i for i, line in enumerate(body) if pattern.match(line)]
+        # Standard speed uses the host default with no top-level tier override.
+        if value is None:
+            if hits:
+                del body[hits[0]]
+            continue
         replacement = key + ' = ' + json.dumps(value) + '\n'
         if hits:
             body[hits[0]] = replacement
@@ -69,7 +74,7 @@ def desired(target, policy_only=False):
     old = config.read_text() if config.exists() else ''
     before = tomllib.loads(old)
     # Do not alter sandbox, approval, provider, authentication, MCP, or plugins.
-    new = set_table(old, None, {'model': 'gpt-6.2-sol', 'model_reasoning_effort': 'medium'})
+    new = set_table(old, None, {'model': 'gpt-6.3-astra', 'model_reasoning_effort': 'medium', 'service_tier': None})
     new = set_table(new, 'agents', {'enabled': True, 'max_concurrent_threads_per_session': 3,
                                  'default_subagent_model': 'gpt-6.2-sol',
                                  'default_subagent_reasoning_effort': 'medium'})
@@ -77,7 +82,8 @@ def desired(target, policy_only=False):
     # unrelated settings. Compare the entire parsed document to the exact
     # authorized semantic change, before creating backups or writing files.
     expected = copy.deepcopy(before)
-    expected.update(model='gpt-6.2-sol', model_reasoning_effort='medium')
+    expected.update(model='gpt-6.3-astra', model_reasoning_effort='medium')
+    expected.pop('service_tier', None)
     expected.setdefault('agents', {}).update(
         enabled=True, max_concurrent_threads_per_session=3,
         default_subagent_model='gpt-6.2-sol',

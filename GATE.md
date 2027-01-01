@@ -36,6 +36,19 @@ before choosing an entrypoint.
    comparison is a workflow obligation with separate receipts, not something
    the CLI can infer from timestamps or prove from hashes.
 
+### Existing-solution-first admission in the same gate
+
+The external lock must be owner-only (e.g. mode 0600), outside the candidate bundle, and contain `route_kind` and the canonical JSON digest `route_evidence_sha256`. Root owns its creation and adjudication; same-account access is not an identity or security boundary. The plan's `route_evidence` repeats kind, scope, revision and records purpose, gap, selected_route, why_simplest, bounded_action, budget_stop, stage and references. Each reference has relative path, SHA-256, kind (primary-source, raw-trial, prior-reviewed-plan, prior-lock), locator and relevance. Both existing design receipts include `route_check` with PASS, matching kind and evidence_sha256, and independent finding.
+
+- `existing-probe` / `custom-probe`: probe-only stage, root stable 64-hex probe_id and prior_probe_status=none. Custom also needs an existing_outcome FAIL, INAPPLICABLE or NO_FEASIBLE_ROUTE and specific counterevidence. FAIL requires real raw trial and root adjudication. Before launching a probe, `run-design` reserves its ID atomically in the owner-only ledger. Failure or timeout still consumes the ID. A new ID requires a different reviewed purpose. The caller enforces the external timeout and cumulative budget.
+- `reuse-validated` / `custom-refine`: validated-route stage, raw-trial ref, trial_outcome=PASS and root trial_adjudication binding raw_trial_sha256, outcome, prior_scope, semantic_outcome and limits; plan trial_limits must equal those limits.
+- `technical-fix`: within-reviewed-route, actual raw defect, same_constraints=true, observed_defect, exact parent reviewed plan/lock refs and root parent_route binding plan_sha256, lock_sha256 and scope. Return to full original-route acceptance for release.
+- `research`: research stage and method_and_falsifier tied to primary-source evidence.
+
+The root and both design reviewers check raw trial outcomes and limits against the underlying purpose. Primary-source references are mandatory except for `technical-fix`. For a failed existing trial, bind the FAIL adjudication to the raw trial and limits just as for a successful trial. The lock binds the evidence object with the same canonical JSON encoding as the source manifest.
+
+Probe and technical-fix paths cannot promote or pass release checks. The gate verifies bytes, structure, lock permissions and review bindings, not the authenticity or semantic truth of a document. Root and actual independent reviewers must read raw evidence. An arbitrary JSON PASS, synthetic fixture, or compliant text is not proof of real execution; enforcement covers only callers of this gate, not every execution path. Existing old locks without route evidence must be reissued before guarded progress.
+
 ## Entry points
 
 ```sh
@@ -76,7 +89,7 @@ effective by itself.
 
 ## Minimal JSON format
 
-See the synthetic fixtures in `tests/test_gate.py` for a complete working bundle.
+See the repository fixtures in `tests/test_gate.py` for a complete working bundle.
 References use `{"path":"relative/to/bundle","sha256":"..." }`; absolute/traversal
 or symlinked bundle paths are rejected. Because records are hashed as-written,
 a changed byte creates a new digest. No pass criterion may use a placeholder.
@@ -143,3 +156,7 @@ An adopting repository must attach a trusted required status or deployment
 check to the real release action and protect the gate implementation and
 authority source where bypass matters. Do not add private work bundles to a
 public PR.
+
+## Risk-proportionate entrypoint boundary
+
+Ordinary actions outside a guarded entrypoint may reuse a current reviewed parent only within its reversible scope, acceptance and budget. An existing guard remains mandatory. A failed gate cannot be relabeled as routine. Scope expansion, new authority, changed constraints or consequential design changes require renewed review of the affected decision.

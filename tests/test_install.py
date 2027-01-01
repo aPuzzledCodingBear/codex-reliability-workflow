@@ -28,6 +28,34 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual((Path(result['backup']) / 'config.toml').read_text(), original)
             self.assertEqual(installer.install(target)['changed'], [])
 
+    def test_owner_worker_and_speed_are_separate(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td)
+            original = 'model="gpt-6.2-sol"\nservice_tier="priority"\n[other]\nservice_tier="keep"\n'
+            config = target / 'config.toml'
+            config.write_text(original)
+            installer.install(target, policy_only=True)
+            self.assertEqual(config.read_text(), original)
+            installer.install(target)
+            settings = tomllib.loads(config.read_text())
+            self.assertEqual(settings['model'], 'gpt-6.3-astra')
+            self.assertEqual(settings['model_reasoning_effort'], 'medium')
+            self.assertNotIn('service_tier', settings)
+            self.assertEqual(settings['other']['service_tier'], 'keep')
+            self.assertEqual(settings['agents']['default_subagent_model'], 'gpt-6.2-sol')
+            self.assertEqual(settings['agents']['default_subagent_reasoning_effort'], 'medium')
+            roles = sorted((target / 'agents').glob('reliability_*.toml'))
+            self.assertEqual(len(roles), 9)
+            for role in roles:
+                parsed = tomllib.loads(role.read_text())
+                expected = {
+                    'reliability_light_worker': ('gpt-6-luna', 'low'),
+                    'reliability_visual_worker': ('gpt-6.1-terra', 'low'),
+                    'reliability_worker': ('gpt-6.2-sol', 'medium'),
+                }.get(role.stem, ('gpt-6.3-astra', 'medium'))
+                self.assertEqual((parsed['model'], parsed['model_reasoning_effort']), expected)
+            self.assertEqual(installer.install(target)['changed'], [])
+
     def test_policy_only_preserves_settings_roles_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as td:
             target = Path(td)
