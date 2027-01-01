@@ -31,7 +31,7 @@ python3 install.py --policy-only
 
 通过 `--target PATH` 指定 Codex home；默认读取 `CODEX_HOME`，未设置时使用 `~/.codex`。安装后新建会话或重启客户端；已有会话可能仍保留旧指令。
 
-`--policy-only` 更新受管理规则、证据工作流、硬门说明和检查程序，所有模型、角色和其他客户端配置保持不变。如果省略该选项，原有完整安装器在全局 `AGENTS.md` 及已有的 `AGENTS.override.md` 中合并带标记规则，安装九个角色及 `reliability/WORKFLOW.md`，允许最多三个子代理，并将主模型和默认子代理设为 `gpt-6.2-sol`、medium 推理。保留其他指令和权限、认证、供应商、MCP、插件等设置。写入前备份原文件，重复安装不会重复添加规则。
+完整安装应用 [v2.3 模型分工](MODEL-SELECTION.md)。新项目负责人默认 GPT-6.3 Astra Medium，有界执行默认 GPT-6.2 Sol Medium。安装器清除顶层速度覆盖以使用 Standard，安装九个角色。客户端允许三个子线程，策略最多同时使用两个。先用 `python3 install.py --dry-run` 预览。若需保留当前模型、速度和角色，请使用 `--policy-only`。既有会话与托管宿主单独核验。安装不会发送任务或更改当前轮。
 
 对整个 TOML 解析结果核对，只允许预定的设置变化；不支持的布局在写入前停止，避免误改字符串中的内容。
 

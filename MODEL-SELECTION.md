@@ -1,24 +1,55 @@
-# Model selection / 模型选择
+# Model routing v2.3 / 模型分工
 
-## Current role templates / 当前角色模板
+## Project ownership / 项目负责人
 
-The nine [role files](agents/) define the requested models and reasoning levels. Use the role's narrow responsibility when delegation is useful and permitted. The main conversation keeps control of intent and release.
+1. **Coordinator** — assign the goal and authority, track actual receipts and relay results. Its own model depends on its client.
+2. **Host** — the full installer sets new owner sessions to GPT-6.3 Astra Medium. It clears the top-level speed override to use Standard on a stock host. Check for workspace and project overrides. A policy-only update preserves all model and speed settings.
+3. **Project session** — the owner retains intent, trade-offs, open research, acceptance and continuation. Keep existing work running. At the next authorized turn verify the selected model, effort and speed. Preserve explicit user choices.
+4. **Delegated task** — use the available catalog, appropriate authorization and the smallest useful scope. Keep simple checks local. A planning recommendation or a review cannot transfer release authority.
+
+协调者确认目标与授权，追踪回执。主对话模型由客户端控制。完整安装把新项目负责人设为 Astra Medium，清除顶层速度覆盖，使用标准速度。仅更新策略会保留模型与速度设置。每条项目主线程保留目标解释、方案取舍、研究、验收和续接责任。已有工作保持运行，在下一次正常交互时核实线程选择。下级只处理有界工作。
 
 | Task / 任务 | Role suffix / 角色后缀 | Model | Effort |
 | --- | --- | --- | --- |
-| Bounded execution / 有界执行 | worker | gpt-6.2-sol | medium |
-| Difficult planning / 困难规划 | planner | gpt-6.2-sol | high |
+| Project owner / 项目负责人 | main | gpt-6.3-astra | medium |
+| Bounded implementation and checks / 有界实现与验证 | worker | gpt-6.2-sol | medium |
+| Targeted planning advice / 专项规划建议 | planner | gpt-6.3-astra | medium |
 | Independent review / 独立评审 | plan_review, requirements, acceptance, reproduction, counterexamples | gpt-6.3-astra | medium |
 | Mechanical extraction / 机械提取 | light_worker | gpt-6-luna | low |
 | Visual and interface tasks / 视觉及界面操作 | visual_worker | gpt-6.1-terra | low |
 
-Use high review effort for explicit requests or difficult unresolved questions. Where a role pins medium, request a supported fresh reviewer with equivalent duties and explicit effort instead of assuming a prompt overrides the file. Report unavailable settings. Verify requested and observed settings separately. A model change does not grant permissions or replace a required review.
+## Applying the defaults / 如何生效
 
-九份角色文件定义请求值。独立审查默认使用 medium，明确要求或困难未决问题可用 high。角色固定了强度时，选择支持明确设置的独立等效评审，并核实实际运行值。缺少回执就标未知。模型设置不授予权限，也不改变硬门要求。
+The full installer applies the following values. Merge into the appropriate TOML sections only once. Clear any root `service_tier` preference when adopting Standard. Keep unrelated client settings intact.
 
-The following dated rationale is historical. Current settings are listed above. / 下文保留历史依据，当前配置以上表为准。
+```toml
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 
-## Historical snapshot / 历史快照
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "medium"
+```
+
+The policy uses at most two children at a time within the host capacity. Use high for requested or genuinely difficult reasoning, including focused deep research. Use Fast only when requested or justified by an authorized deadline. Speed and effort are separate choices. A pinned [role](agents/) can override explicit spawn parameters. Select an equivalent fresh context that supports the requested effort if necessary. Preserve existing review independence, checks and approvals.
+
+Where creation or continuation supports `model` and `thinking`, request `gpt-6.3-astra` and `medium` for the owner. Use Standard via the supported speed control. Codex App Server uses `model`, `effort` and `serviceTier` on turn start, with `default` for standard speed. A saved override can outlive a turn. Do not interrupt active work, clear pending approvals or send an empty task to refresh preferences.
+
+托管环境需单独核对。创建和续接时按接口显式传项目主模型及强度。模型、速度和推理强度分别核实。默认最多两个并发子任务，禁止递归。明确要求、深入推演或关键未决难题可选 High。固定角色参数优先，必要时使用支持所需强度的独立等效上下文。保留现行验收门与授权边界。不得为刷新设置而打断任务、清除审批或发送占位消息。
+
+Check each host with a fresh session, the next natural continuation and one real delegated task. Compare requested settings with applied settings and runtime receipts. Mark missing evidence unknown. Keep private traces local. A model selection alone proves neither completion nor lower cost.
+
+- [Configuration precedence](https://learn.chatgpt.com/docs/config-file/config-basic)
+- [Models](https://learn.chatgpt.com/docs/models)
+- [Speed](https://learn.chatgpt.com/docs/agent-configuration/speed)
+- [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
+- [App Server](https://learn.chatgpt.com/docs/app-server)
+- [Usage and pricing](https://learn.chatgpt.com/docs/pricing)
+
+<details>
+<summary>Historical rates and superseded choices, November 2026 / 历史报价与已替代的旧分工</summary>
 
 Reviewed 2026-11-24. This is a provisional routing decision based on the refreshed local catalog and official model/cost documentation, not a benchmark of this user's completed tasks.
 
@@ -65,3 +96,5 @@ There is no measured user-specific quality, latency, token-efficiency or ROI com
 - [Codex / Work pricing](https://learn.chatgpt.com/docs/pricing)
 - [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol)
 - [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra)
+
+</details>

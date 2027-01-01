@@ -31,7 +31,7 @@ python3 install.py --policy-only
 
 `--target PATH` selects a Codex home. Otherwise the installer uses `CODEX_HOME`, falling back to `~/.codex`. Start a new session or restart the client afterward; existing sessions can retain old instructions.
 
-`--policy-only` updates the managed policy, workflow, gate guide and checker; it preserves all model, role, and other client settings. Without this option, the legacy full installer merges a marked block into global `AGENTS.md` and an existing `AGENTS.override.md`, installs nine custom roles and `reliability/WORKFLOW.md`, enables up to three child threads, and sets main/default child model to `gpt-6.2-sol` with medium reasoning. It preserves unrelated instructions and settings, including permissions, authentication, provider, MCP and plugins. Replaced files are backed up. Repeated installation is idempotent.
+The full installer applies [v2.3 model routing](MODEL-SELECTION.md). New project owners default to GPT-6.3 Astra Medium, bounded workers to GPT-6.2 Sol Medium. It clears the root speed override for Standard, installs nine roles and allows up to three child threads. The policy uses at most two at once. Preview with `python3 install.py --dry-run`. Use `--policy-only` to preserve model, speed and role settings. Verify existing sessions and hosted defaults separately. Neither mode sends a task or changes an active turn.
 
 The complete parsed TOML is checked against exactly the intended changes. Unsupported layouts fail before writes rather than silently changing unrelated content.
 
